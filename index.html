@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#210d20">
+<title>AI LÀ _AY? — Vòng quay định mệnh</title>
+<style>
+:root{
+  --bg:#170b1b;--panel:#281329;--pink:#ff4fa3;--pink2:#ff8bc8;
+  --light:#ffe0f1;--gold:#ffd4a1;--muted:#d9b8ce;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:#fff7fc;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%,#6d2455 0%,transparent 42%),
+    radial-gradient(ellipse at 90% 80%,#40183f 0%,transparent 40%),
+    linear-gradient(145deg,#100817,#241026 55%,#100817);
+  overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%,#fff 50%,transparent 60%),
+    radial-gradient(2px 2px at 70% 20%,#ffc5e5 50%,transparent 60%),
+    radial-gradient(1px 1px at 85% 75%,#fff 50%,transparent 60%),
+    radial-gradient(2px 2px at 40% 80%,#ff9bcf 50%,transparent 60%);
+  background-size:240px 200px,300px 260px,210px 240px,180px 220px;
+}
+.wrap{width:min(1120px,94%);margin:auto;padding:30px 0 42px;position:relative}
+header{text-align:center;margin-bottom:25px}
+.kicker{color:var(--gold);font-size:.76rem;font-weight:850;letter-spacing:.28em;text-transform:uppercase}
+h1{
+  font-size:clamp(2.8rem,9vw,5.5rem);line-height:1;margin:12px 0 9px;
+  font-weight:1000;letter-spacing:-.055em;
+  color:#fff;text-shadow:0 0 18px #ff4fa399,0 5px 0 #7a2458;
+}
+h1 span{color:#ff78bd}
+.subtitle{color:#f4c9df;margin:0;font-size:clamp(.9rem,2.5vw,1.08rem)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:center}
+.game{display:flex;flex-direction:column;align-items:center;min-width:0}
+.wheel-shell{
+  width:min( min(72vw,540px),100%);aspect-ratio:1;position:relative;display:grid;place-items:center;
+  filter:drop-shadow(0 0 28px #ff4fa366);
+}
+.wheel-shell:before{
+  content:"";position:absolute;inset:1%;border-radius:50%;border:3px solid #ffc0df;
+  box-shadow:0 0 0 7px #ff74bd22,0 0 30px #ff4fa3,inset 0 0 22px #fff6;
+}
+canvas{width:94%;height:94%;border-radius:50%;position:relative}
+.pointer{
+  position:absolute;z-index:3;top:-2%;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:19px solid transparent;border-right:19px solid transparent;
+  border-top:42px solid #ffe0a8;filter:drop-shadow(0 3px 5px #000);
+}
+.hub{
+  position:absolute;width:18%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff0c9,#ff83bd 55%,#b92d78);
+  border:5px solid #ffe1f0;box-shadow:0 0 0 5px #9c356f,0 0 24px #ff9dce;
+  font-size:clamp(1.3rem,5vw,2.5rem);z-index:2;
+}
+.spin{
+  margin-top:27px;border:1px solid #ffc5e2;border-radius:16px;padding:17px 54px;color:white;
+  font-size:1.22rem;font-weight:1000;letter-spacing:.08em;cursor:pointer;
+  background:linear-gradient(180deg,#ff9bce,#f0449a 65%,#a91e6a);
+  box-shadow:0 6px 0 #76154b,0 0 30px #ff4fa388;transition:transform .15s,filter .15s;
+}
+.spin:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.spin:active{transform:translateY(4px);box-shadow:0 2px 0 #76154b}
+.spin:disabled{opacity:.6;cursor:not-allowed}
+.side{
+  background:linear-gradient(155deg,#3b1c39ee,#211126ee);border:1px solid #ff8bc866;
+  border-radius:22px;padding:22px;box-shadow:0 18px 55px #0006;
+}
+.side h2{font-size:1.02rem;margin:0 0 14px;color:#ffb5d9;letter-spacing:.08em}
+.side p{font-size:.9rem;color:#f0cfe1;line-height:1.55;margin:0 0 15px}
+textarea{
+  width:100%;min-height:150px;resize:vertical;border-radius:12px;
+  border:1px solid #a65b8a;background:#190e20;color:white;padding:12px;
+  font:inherit;line-height:1.6;outline:none;
+}
+textarea:focus{border-color:#ff8bc8;box-shadow:0 0 0 3px #ff8bc822}
+.hint{font-size:.76rem!important;color:#c69bb7!important;margin:9px 0 13px!important}
+.small-btn{
+  width:100%;border:1px solid #ff9bce;background:#512447;color:#fff0f8;
+  padding:11px;border-radius:11px;font-weight:800;cursor:pointer;
+}
+.small-btn:hover{background:#71315e}
+.result{
+  margin-top:20px;min-height:72px;width:min(540px,100%);border:1px solid #ffc0df88;
+  border-radius:16px;padding:14px 18px;text-align:center;background:#30172dcc;
+  box-shadow:inset 0 0 25px #ff83bd12;
+}
+.result .label{color:#ffc0df;font-size:.72rem;letter-spacing:.2em;font-weight:900}
+.result strong{display:block;font-size:1.5rem;margin-top:4px;color:#fff}
+.result.show{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.92);opacity:.3}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+footer{text-align:center;color:#c69bb7;font-size:.8rem;margin-top:35px}
+@media(max-width:760px){
+  .wrap{padding-top:24px}.layout{grid-template-columns:1fr;gap:24px}
+  .wheel-shell{width:min(82vw,480px)}.side{width:min(100%,520px);margin:auto}
+  .spin{padding:16px 45px;margin-top:23px}footer{margin-top:25px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">✦ Vòng quay định mệnh ✦</div>
+    <h1>AI LÀ <span>_AY?</span></h1>
+    <p class="subtitle">Vòng quay bí ẩn — May mắn sẽ gọi tên ai?</p>
+  </header>
+
+  <main class="layout">
+    <section class="game">
+      <div class="wheel-shell">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="900" height="900" aria-label="Vòng quay chọn người chơi"></canvas>
+        <div class="hub">♡</div>
+      </div>
+      <button class="spin" id="spin">✦ QUAY NGAY ✦</button>
+      <div class="result" id="result" aria-live="polite">
+        <div class="label">KẾT QUẢ SẼ XUẤT HIỆN TẠI ĐÂY</div>
+        <strong>Ai sẽ được chọn?</strong>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h2>♡ DANH SÁCH NGƯỜI CHƠI</h2>
+      <p>Mỗi dòng là một người chơi. Hãy nhập tên rồi cập nhật vòng quay.</p>
+      <textarea id="names" spellcheck="false">An
+Bình
+Chi
+Dũng
+Hà
+Linh
+Minh
+Phương</textarea>
+      <p class="hint">Tối thiểu 2 người chơi. Tên trùng nhau vẫn được tính riêng.</p>
+      <button class="small-btn" id="update">CẬP NHẬT VÒNG QUAY</button>
+    </aside>
+  </main>
+  <footer>♡ AI LÀ _AY? · Chúc bạn may mắn · ♡</footer>
+</div>
+
+<script>
+const canvas=document.getElementById('wheel');
+const ctx=canvas.getContext('2d');
+const namesInput=document.getElementById('names');
+const spinBtn=document.getElementById('spin');
+const result=document.getElementById('result');
+const TAU=Math.PI*2;
+const colors=['#ed4b9b','#9c4bd1','#e76bba','#6c55c9','#f080a9','#b34c91','#7953b8','#d94d83'];
+let names=[],rotation=0,spinning=false;
+
+function readNames(){
+  return namesInput.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+}
+function draw(){
+  const n=Math.max(names.length,1),arc=TAU/n,c=canvas.width/2,r=canvas.width*.465;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.translate(c,c);
+  for(let i=0;i<n;i++){
+    const start=rotation+i*arc-Math.PI/2,end=start+arc;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,start,end);ctx.closePath();
+    ctx.fillStyle=colors[i%colors.length];ctx.fill();
+    ctx.strokeStyle='#fff9';ctx.lineWidth=5;ctx.stroke();
+    ctx.save();ctx.rotate(start+arc/2);
+    ctx.textAlign='right';ctx.textBaseline='middle';
+    const font=Math.max(19,Math.min(38,250/n+12));
+    ctx.font=`900 ${font}px system-ui`;
+    ctx.shadowColor='#47112f';ctx.shadowBlur=8;ctx.fillStyle='#fff';
+    let label=names[i]||'Thêm tên';
+    if(label.length>18)label=label.slice(0,16)+'…';
+    ctx.fillText(label,r-35,0,Math.max(90,r*.7));
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(0,0,r,0,TAU);
+  ctx.strokeStyle='#ffe0f1';ctx.lineWidth=13;ctx.stroke();
+  for(let i=0;i<24;i++){
+    const a=i*TAU/24;
+    ctx.beginPath();ctx.arc(Math.cos(a)*(r-2),Math.sin(a)*(r-2),7,0,TAU);
+    ctx.fillStyle='#fff0f8';ctx.shadowColor='#ff75bd';ctx.shadowBlur=16;ctx.fill();
+  }
+  ctx.restore();
+}
+function updateWheel(){
+  if(spinning)return;
+  const next=readNames();
+  if(next.length<2){
+    alert('Vui lòng nhập ít nhất 2 người chơi.');
+    return;
+  }
+  names=next;rotation=0;draw();
+  result.classList.remove('show');
+  result.innerHTML='<div class="label">ĐÃ CẬP NHẬT</div><strong>'+names.length+' NGƯỜI CHƠI SẴN SÀNG</strong>';
+}
+function spin(){
+  if(spinning)return;
+  const next=readNames();
+  if(next.length<2){alert('Vui lòng nhập ít nhất 2 người chơi.');return;}
+  names=next;draw();spinning=true;spinBtn.disabled=true;
+  result.classList.remove('show');
+  result.innerHTML='<div class="label">ĐANG QUAY...</div><strong>✨ Chờ kết quả nhé! ✨</strong>';
+
+  const n=names.length,arc=TAU/n;
+  const winner=Math.floor(Math.random()*n);
+  // Pointer is at the top (-PI/2). Align the selected segment's center to it.
+  const targetBase=-(winner+.5)*arc;
+  const current=rotation;
+  const normalized=((targetBase-current)%TAU+TAU)%TAU;
+  const extraTurns=TAU*(5+Math.floor(Math.random()*3));
+  const delta=extraTurns+normalized;
+  const start=performance.now(),duration=5200;
+  function frame(now){
+    const t=Math.min((now-start)/duration,1);
+    const eased=1-Math.pow(1-t,5);
+    rotation=current+delta*eased;draw();
+    if(t<1){requestAnimationFrame(frame);return;}
+    rotation=((rotation%TAU)+TAU)%TAU;draw();
+    spinning=false;spinBtn.disabled=false;
+    result.innerHTML='<div class="label">KẾT QUẢ ĐÃ ĐƯỢC CHỌN</div><strong>🎀 '+escapeHtml(names[winner])+' 🎀</strong>';
+    result.classList.add('show');
+  }
+  requestAnimationFrame(frame);
+}
+function escapeHtml(value){
+  return value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+document.getElementById('update').addEventListener('click',updateWheel);
+spinBtn.addEventListener('click',spin);
+names=readNames();draw();
+</script>
+</body>
+</html>
